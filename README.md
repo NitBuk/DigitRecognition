@@ -8,7 +8,7 @@ This repository contains a handwritten-digit classifier implemented in C++ from 
 - `Activation` implements ReLU and Softmax.
 - `Dense` models a fully connected layer with an activation function.
 - `MlpNetwork` chains four dense layers together to classify digits `0-9`.
-- `main.cpp` provides a small CLI wrapper that loads the model files, reads one image matrix, and prints the prediction.
+- `main.cpp` provides a small CLI wrapper that loads the model files, reads one image matrix, prints the prediction, or inspects a raw image binary without model weights.
 
 There is no training pipeline, dataset downloader, or image preprocessing stage in this repo.
 
@@ -57,6 +57,20 @@ Run the classifier:
 
 If `image.bin` is omitted, the program prompts for the image path.
 
+Preview a `28 x 28` image binary without loading model weights:
+
+```sh
+./mlpnetwork --inspect image.bin
+```
+
+`--preview` is accepted as an alias for the same mode.
+
+You can also use the Makefile shortcut:
+
+```sh
+make preview ARGS=image.bin
+```
+
 ### Expected Input Format
 
 All model files are raw binary `float32` matrices, not text files.
@@ -90,13 +104,15 @@ Confidence: <probability>
 - `MlpNetwork.h` / `MlpNetwork.cpp`: the fixed 4-layer inference network.
 - `main.cpp`: command-line entrypoint.
 - `tests/test_digit_recognition.cpp`: lightweight checks for the deterministic pieces.
-- `Makefile`: build, test, run, and clean targets.
+- `ImagePreview.cpp` / `ImagePreview.h`: local inspection and ASCII preview helpers.
+- `Makefile`: build, test, run, preview, and clean targets.
 
 ## Developer Workflow
 
 - Build: `make`
 - Test: `make test`
 - Run: `./mlpnetwork ...`
+- Preview: `./mlpnetwork --inspect image.bin`
 - Clean: `make clean`
 
 The scoring engine lives in `MlpNetwork.cpp`. The reusable matrix and layer logic lives in `Matrix.cpp`, `Activation.cpp`, and `Dense.cpp`. The CLI wrapper lives in `main.cpp`.
@@ -107,12 +123,14 @@ The scoring engine lives in `MlpNetwork.cpp`. The reusable matrix and layer logi
 - Operator overloading for a small algebraic type.
 - Layered neural-network composition without a framework.
 - Binary file I/O and simple CLI ergonomics.
+- Input inspection tooling for raw image binaries without weights.
 - Clear separation between math primitives and model orchestration.
 
 ## What I Would Improve Next
 
 - Replace the raw-pointer matrix storage with safer RAII containers.
 - Add a tiny sample asset set so the CLI can be demonstrated end-to-end without external files.
+- Bundle a small sample image so preview mode can be shown instantly.
 - Add image preprocessing if the repo is meant to accept common image formats.
 - Expand tests around exception cases and binary file parsing.
 

@@ -4,9 +4,9 @@ CPPFLAGS ?= -I.
 
 APP := mlpnetwork
 TEST_APP := test_digit_recognition
-SRC := Activation.cpp Dense.cpp Matrix.cpp MlpNetwork.cpp
+SRC := Activation.cpp Dense.cpp ImagePreview.cpp Matrix.cpp MlpNetwork.cpp
 
-.PHONY: all clean test run
+.PHONY: all clean test run preview
 
 all: $(APP)
 
@@ -21,6 +21,9 @@ test: $(TEST_APP)
 
 run: $(APP)
 	./$(APP) $(ARGS)
+
+preview: $(APP)
+	./$(APP) --inspect $(ARGS)
 
 clean:
 	rm -f $(APP) $(TEST_APP) *.o

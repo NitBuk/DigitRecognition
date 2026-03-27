@@ -1,7 +1,11 @@
 #include <cassert>
 #include <cmath>
 #include <iostream>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 
+#include "ImagePreview.h"
 #include "MlpNetwork.h"
 
 namespace {
@@ -98,6 +102,36 @@ void test_mlpnetwork_forward() {
   assert(result.probability > 0.5f);
 }
 
+void test_image_preview_helpers() {
+  Matrix image(2, 2);
+  image(0, 0) = 0.0f;
+  image(0, 1) = 1.0f;
+  image(1, 0) = 2.0f;
+  image(1, 1) = 1.0f;
+
+  const ImageStats stats = summarize_image(image);
+  expect_close(stats.min_value, 0.0f);
+  expect_close(stats.max_value, 2.0f);
+  expect_close(stats.mean_value, 1.0f);
+  expect_close(stats.stddev_value, 0.70710677f, 1e-4f);
+
+  const std::string preview = render_ascii_preview(image, " .#");
+  assert(preview == " .\n#.\n");
+
+  const std::filesystem::path temp_path =
+      std::filesystem::temp_directory_path() / "digit_recognition_preview_test.bin";
+  {
+    std::ofstream out(temp_path, std::ios::binary);
+    float values[] = {0.0f, 1.0f, 2.0f, 1.0f};
+    out.write(reinterpret_cast<const char*>(values), sizeof(values));
+  }
+
+  Matrix loaded = load_binary_matrix(temp_path.string(), 2, 2);
+  expect_close(loaded(0, 0), 0.0f);
+  expect_close(loaded(1, 0), 2.0f);
+  std::filesystem::remove(temp_path);
+}
+
 }  // namespace
 
 int main() {
@@ -105,6 +139,7 @@ int main() {
   test_activation_functions();
   test_dense_layer();
   test_mlpnetwork_forward();
+  test_image_preview_helpers();
   std::cout << "All DigitRecognition tests passed.\n";
   return 0;
 }
