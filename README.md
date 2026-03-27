@@ -1,55 +1,121 @@
-# Handwritten Digit Recognition using Neural Network
+# DigitRecognition
 
-## Overview
-This project implements a neural network in C++ for recognizing handwritten digits. The neural network is trained to identify digits from 0 to 9 with an accuracy of approximately 96%. The project demonstrates the use of various C++ features such as classes, operator overloading, and exception handling.
+This repository contains a handwritten-digit classifier implemented in C++ from scratch. It is an **inference-only** project: pretrained weights and biases are loaded from binary files, then a fixed 4-layer multilayer perceptron scores a `28 x 28` image of a digit.
 
-## Features
-- **Matrix Operations**: Implements matrix creation, transposition, and various matrix manipulations.
-- **Activation Functions**: Includes ReLU and Softmax activation functions.
-- **Layer Management**: Supports creating and managing dense layers in the neural network.
-- **Digit Prediction**: Predicts the digit in an input image using the trained neural network.
+## 30-Second Overview
 
-## Getting Started
+- `Matrix` is a manually managed matrix type with copy semantics, binary input, transpose, vectorize, multiplication, and indexing operators.
+- `Activation` implements ReLU and Softmax.
+- `Dense` models a fully connected layer with an activation function.
+- `MlpNetwork` chains four dense layers together to classify digits `0-9`.
+- `main.cpp` provides a small CLI wrapper that loads the model files, reads one image matrix, and prints the prediction.
 
-### Prerequisites
-- C++ compiler (e.g., g++)
-- Makefile for building the project
+There is no training pipeline, dataset downloader, or image preprocessing stage in this repo.
 
-### Building the Project
-To build the project, navigate to the project directory and run:
+## What Is Implemented From Scratch
+
+- Matrix storage and arithmetic.
+- Operator overloads for matrix access and algebra.
+- Dense layer composition.
+- ReLU and Softmax activations.
+- A fixed architecture multilayer perceptron for digit classification.
+
+## Architecture
+
+The network is hard-coded to the following layer sizes:
+
+- `784 -> 128 -> 64 -> 20 -> 10`
+
+The forward pass is:
+
+`28 x 28 image -> vectorize -> Dense + ReLU -> Dense + ReLU -> Dense + ReLU -> Dense + Softmax -> argmax`
+
+## Build and Run
+
+Requirements:
+
+- A C++17-capable compiler such as `g++` or `clang++`
+- `make`
+
+Build the executable:
+
 ```sh
-make mlpnetwork
+make
 ```
 
-### Running the Program
-The program expects binary files for weights and biases as input. To run the program, use the following command:
+Run the built-in checks:
+
 ```sh
-./mlpnetwork w1 w2 w3 w4 b1 b2 b3 b4
+make test
 ```
-Once running, the program will prompt for the path to an image file containing a digit.
 
-### Example Usage
-After providing the paths for weights and biases, the program will wait for an image file path. Upon providing the image file, the program will:
-1. Load the image into a matrix.
-2. Pass the matrix through the neural network.
-3. Output the predicted digit and its probability.
+Run the classifier:
 
-## Code Structure
-- **Matrix.h / Matrix.cpp**: Implements the Matrix class with necessary operations.
-- **Activation.h / Activation.cpp**: Implements activation functions (ReLU and Softmax).
-- **Dense.h / Dense.cpp**: Implements a dense layer in the neural network.
-- **MlpNetwork.h / MlpNetwork.cpp**: Implements the multi-layer perceptron network.
-
-## Example
 ```sh
-./mlpnetwork path/to/weights/w1 path/to/weights/w2 path/to/weights/w3 path/to/weights/w4 path/to/biases/b1 path/to/biases/b2 path/to/biases/b3 path/to/biases/b4
+./mlpnetwork w1.bin w2.bin w3.bin w4.bin b1.bin b2.bin b3.bin b4.bin [image.bin]
 ```
-Input an image file path when prompted:
-```sh
-path/to/image.png
+
+If `image.bin` is omitted, the program prompts for the image path.
+
+### Expected Input Format
+
+All model files are raw binary `float32` matrices, not text files.
+
+- `w1.bin`: `128 x 784`
+- `w2.bin`: `64 x 128`
+- `w3.bin`: `20 x 64`
+- `w4.bin`: `10 x 20`
+- `b1.bin`: `128 x 1`
+- `b2.bin`: `64 x 1`
+- `b3.bin`: `20 x 1`
+- `b4.bin`: `10 x 1`
+- `image.bin`: `28 x 28`
+
+The image should already be normalized to the format expected by the trained model. No preprocessing is bundled here.
+
+### Expected Output
+
+The CLI prints:
+
+```text
+Prediction: <digit>
+Confidence: <probability>
 ```
-The program will display the predicted digit and its probability.
 
-## Acknowledgements
+## Project Structure
 
-Feel free to reach out with any questions or suggestions. Enjoy exploring the neural network implementation!
+- `Matrix.h` / `Matrix.cpp`: matrix implementation and binary I/O.
+- `Activation.h` / `Activation.cpp`: ReLU and Softmax.
+- `Dense.h` / `Dense.cpp`: fully connected layer abstraction.
+- `MlpNetwork.h` / `MlpNetwork.cpp`: the fixed 4-layer inference network.
+- `main.cpp`: command-line entrypoint.
+- `tests/test_digit_recognition.cpp`: lightweight checks for the deterministic pieces.
+- `Makefile`: build, test, run, and clean targets.
+
+## Developer Workflow
+
+- Build: `make`
+- Test: `make test`
+- Run: `./mlpnetwork ...`
+- Clean: `make clean`
+
+The scoring engine lives in `MlpNetwork.cpp`. The reusable matrix and layer logic lives in `Matrix.cpp`, `Activation.cpp`, and `Dense.cpp`. The CLI wrapper lives in `main.cpp`.
+
+## What This Demonstrates
+
+- Manual memory management with copy construction and assignment.
+- Operator overloading for a small algebraic type.
+- Layered neural-network composition without a framework.
+- Binary file I/O and simple CLI ergonomics.
+- Clear separation between math primitives and model orchestration.
+
+## What I Would Improve Next
+
+- Replace the raw-pointer matrix storage with safer RAII containers.
+- Add a tiny sample asset set so the CLI can be demonstrated end-to-end without external files.
+- Add image preprocessing if the repo is meant to accept common image formats.
+- Expand tests around exception cases and binary file parsing.
+
+## Notes
+
+This repo intentionally stays small and educational. It is meant to show how the pieces of a neural network fit together in C++, not to compete with a production ML framework.

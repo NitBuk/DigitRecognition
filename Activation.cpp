@@ -1,5 +1,7 @@
 #include "Activation.h"
 
+#include <algorithm>
+
 // Returns a matrix which is the element-wise application of Relu on matrix m.
 Matrix activation::relu(const Matrix& m) {
   Matrix result(m.get_rows(), m.get_cols());
